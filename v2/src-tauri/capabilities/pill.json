@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pill",
+  "description": "The status overlay. Capabilities apply per window label and the pill windows are created at runtime as pill-0..pill-4, so without this file their webviews get NO permissions at all — not even the hide that lets the overlay dismiss itself (windows are reused, so it hides rather than closes).",
+  "windows": ["pill-*"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:window:allow-hide",
+    "core:window:allow-set-ignore-cursor-events",
+    "allow-report-frontend-error"
+  ]
+}

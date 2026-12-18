@@ -1,0 +1,30 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Sparkpen",
+        "width": 440,
+        "height": 720,
+        "minWidth": 440,
+        "minHeight": 560,
+        "resizable": true,
+        "center": true,
+        "visible": false,
+        "skipTaskbar": false,
+        "maxWidth": 440,
+        "maximizable": false,
+        "minimizable": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": true,
+        "windowEffects": {
+          "effects": [
+            "sidebar"
+          ],
+          "state": "followsWindowActiveState"
+        }
+      }
+    ]
+  }
+}

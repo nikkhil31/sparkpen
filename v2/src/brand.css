@@ -1,0 +1,30 @@
+/* Brand primitives: the pill's gradient and four-point star. */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --brand-violet: #8b6cff;
+  --brand-blue: #3b82f6;
+  --brand-pink: #ee66d9;
+  --brand-gradient: conic-gradient(from var(--spin), #8b6cff, #3b82f6, #ee66d9, #8b6cff);
+}
+
+.star {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background: conic-gradient(from 0deg, #8b6cff, #3b82f6, #ee66d9, #8b6cff);
+  -webkit-mask: url("/sparkpen-star.svg") center / contain no-repeat;
+  mask: url("/sparkpen-star.svg") center / contain no-repeat;
+}
+.star[data-spinning="true"] {
+  animation: star-spin 2.4s linear infinite;
+}
+@keyframes star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,223 @@
+name: Release
+
+# Push a tag like v0.3.0 (it must equal the version in tauri.conf.json and Cargo.toml).
+# Builds macOS (universal), Linux (.deb) and Windows (NSIS installer) and uploads them to a GitHub pre-release.
+# Nothing reaches users until the Promote workflow marks it as the latest release.
+on:
+  push:
+    tags: ["v*"]
+
+# One run per tag, never cancelled half way. (A shared group would let GitHub silently drop a
+# queued run when a newer one arrives.)
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all branches, so the tag can be checked against main
+          persist-credentials: false
+      - id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          conf=$(jq -r .version v2/src-tauri/tauri.conf.json)
+          crate=$(grep -m1 '^version' v2/src-tauri/Cargo.toml | sed -E 's/version *= *"([^"]+)"/\1/')
+          echo "tag=$version tauri.conf.json=$conf Cargo.toml=$crate"
+          if [ "$version" != "$conf" ] || [ "$version" != "$crate" ]; then
+            echo "::error::Tag $TAG does not match tauri.conf.json ($conf) and Cargo.toml ($crate)."
+            exit 1
+          fi
+          # A final release must come from main. Pre-release tags (v0.3.0-rc.1) may come from any
+          # branch so a pipeline change can be rehearsed before it is merged.
+          case "$version" in
+            *-*) echo "pre-release tag: branch check skipped" ;;
+            *)
+              git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+                echo "::error::Tag $TAG is not on main. Merge first, or use a pre-release tag such as v$version-rc.1."
+                exit 1
+              }
+              ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build (${{ matrix.name }})
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # Windows is best effort until it has shipped once: if its leg fails the release still goes out
+    # for macOS and Linux (publish.sh treats the installer as optional).
+    continue-on-error: ${{ matrix.name == 'windows' }}
+    # Secrets are repository secrets, never given to fork pull requests. See v2/scripts/release/README.md.
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: macos
+            os: macos-latest
+          # 22.04, not latest: an older glibc keeps the deb installable on older distros.
+          - name: linux
+            os: ubuntu-22.04
+          - name: windows
+            os: windows-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: v2/src-tauri
+      - name: Install Linux system packages
+        if: matrix.name == 'linux'
+        working-directory: .
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo timeout 300 apt-get $APT update
+          sudo timeout 600 apt-get $APT install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev xdotool
+      - run: npm ci
+      - name: macOS signing identity
+        if: matrix.name == 'macos'
+        env:
+          CERT: ${{ secrets.MACOS_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          NOTARY_ID: ${{ secrets.APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          NOTARY_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # With an Apple "Developer ID Application" certificate (base64 .p12 in MACOS_CERTIFICATE)
+          # the identity is stable across builds, so the Accessibility permission survives
+          # updates, and with the three notary secrets the app is also notarized.
+          if [ -n "$CERT" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$CERT"
+              echo "APPLE_CERTIFICATE_PASSWORD=$CERT_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$IDENTITY"
+            } >> "$GITHUB_ENV"
+            if [ -n "$NOTARY_ID" ]; then
+              {
+                echo "APPLE_ID=$NOTARY_ID"
+                echo "APPLE_PASSWORD=$NOTARY_PASSWORD"
+                echo "APPLE_TEAM_ID=$NOTARY_TEAM"
+              } >> "$GITHUB_ENV"
+            fi
+            echo "signing with the Developer ID identity"
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "::warning::No MACOS_CERTIFICATE secret: ad-hoc signing. Testers must re-grant Accessibility after every update."
+          fi
+      - name: Build (macOS universal)
+        if: matrix.name == 'macos'
+        env:
+          # CI=true skips the Finder/AppleScript dmg prettifier, which needs a GUI session.
+          CI: "true"
+          # Shown in crash reports so a crash maps to an exact commit.
+          SPARKPEN_GIT_SHA: ${{ github.sha }}
+          # The key's CONTENTS. The *_PATH variant is not honoured by this Tauri version.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build -- --target universal-apple-darwin --bundles dmg,app
+      - name: Check the macOS signature
+        if: matrix.name == 'macos'
+        env:
+          HAVE_CERT: ${{ secrets.MACOS_CERTIFICATE != '' }}
+        run: |
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/Sparkpen.app
+          codesign -dvv "$app" 2>&1 | grep -E 'Identifier|Authority|Signature|TeamIdentifier' || true
+          codesign --verify --deep --strict "$app"
+          if [ "$HAVE_CERT" = "true" ] && codesign -dvv "$app" 2>&1 | grep -q 'Signature=adhoc'; then
+            echo "::error::MACOS_CERTIFICATE is set but the app is ad-hoc signed; the identity was not used."
+            exit 1
+          fi
+      # createUpdaterArtifacts is on (tauri.conf.json), so the CLI signs the deb with the updater
+      # key and writes <name>.deb.sig; the updater installs it via `pkexec dpkg -i`.
+      - name: Build (Linux deb)
+        if: matrix.name == 'linux'
+        env:
+          # Shown in crash reports so a crash maps to an exact commit.
+          SPARKPEN_GIT_SHA: ${{ github.sha }}
+          # The key's CONTENTS. The *_PATH variant is not honoured by this Tauri version.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build -- --bundles deb
+      # The CLI signs the installer with the updater key (createUpdaterArtifacts is on) and writes
+      # <name>-setup.exe.sig. The installer itself is not code-signed, so SmartScreen warns.
+      - name: Build (Windows NSIS)
+        if: matrix.name == 'windows'
+        shell: bash
+        env:
+          # Shown in crash reports so a crash maps to an exact commit.
+          SPARKPEN_GIT_SHA: ${{ github.sha }}
+          # The key's CONTENTS. The *_PATH variant is not honoured by this Tauri version.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build -- --bundles nsis
+      - name: Collect bundles
+        shell: bash
+        run: |
+          mkdir -p ../dist
+          find src-tauri/target -path '*/release/bundle/*' -type f \
+            \( -name '*.dmg' -o -name '*.app.tar.gz' -o -name '*.app.tar.gz.sig' -o -name '*.deb' -o -name '*.deb.sig' \
+            -o -name '*-setup.exe' -o -name '*-setup.exe.sig' \) \
+            -exec cp -v {} ../dist/ \;
+          ls -lh ../dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundles-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish pre-release
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bundles-*
+          path: dist
+          merge-multiple: true
+      - name: Upload as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REPO: ${{ github.repository }}
+          RELEASE_TARGET: ${{ github.sha }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          RELEASE_NOTES="Sparkpen $VERSION" v2/scripts/release/publish.sh "$VERSION" dist

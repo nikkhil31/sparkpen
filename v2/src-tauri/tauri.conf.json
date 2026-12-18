@@ -1,0 +1,102 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sparkpen",
+  "version": "0.2.7",
+  "identifier": "dev.nikkhil.sparkpen",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Sparkpen",
+        "width": 440,
+        "height": 720,
+        "minWidth": 440,
+        "minHeight": 560,
+        "resizable": true,
+        "center": true,
+        "visible": false,
+        "skipTaskbar": false,
+        "maxWidth": 440,
+        "maximizable": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420 http://localhost:1420",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "appimage",
+      "dmg",
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "conflicts": [
+          "fixgrammar"
+        ],
+        "replaces": [
+          "fixgrammar"
+        ],
+        "depends": [
+          "xdotool",
+          "libwebkit2gtk-4.1-0",
+          "libayatana-appindicator3-1"
+        ],
+        "files": {
+          "/usr/share/applications/sparkpen.desktop": "sparkpen.desktop"
+        }
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "shortDescription": "Fix the grammar of selected text with a hotkey",
+    "longDescription": "Select text in any application, press a hotkey, and it is replaced in place by a grammar- and clarity-corrected version that keeps your tone.",
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "signingIdentity": "-",
+      "dmg": {
+        "background": "dmg/background.png",
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 200 },
+        "applicationFolderPosition": { "x": 480, "y": 200 }
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlFNzRCNkY0MkY2MDM0MEQKUldRTk5HQXY5TFowbnJHbHBDQllIK1ArTW1aMkJUZXJTUGd0Z0MvWEZpVUloaFNwQk1QK2xNQ3MK",
+      "endpoints": [
+        "https://github.com/nikkhil31/sparkpen/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

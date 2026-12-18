@@ -1,0 +1,4 @@
+title = "Sparkpen gitleaks config"
+
+[extend]
+useDefault = true

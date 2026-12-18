@@ -1,0 +1,42 @@
+name: Promote release
+
+# Run by hand after testing a pre-release. Marks it as the latest release, which is what
+# installed apps read. The tested binaries are not rebuilt or re-uploaded: users get exactly
+# the files that were tested.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to promote, without the v (e.g. 0.3.0)."
+        required: true
+        type: string
+      allow_older:
+        description: "Allow going BACK to an older version (a deliberate rollback)."
+        required: false
+        type: boolean
+        default: false
+
+# Its own group, so a promote never displaces a queued release (or the other way round).
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    name: promote to latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Promote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          ALLOW_OLDER: ${{ inputs.allow_older && '1' || '' }}
+        run: v2/scripts/release/promote.sh "$VERSION"

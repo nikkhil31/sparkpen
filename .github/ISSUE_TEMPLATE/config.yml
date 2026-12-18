@@ -1,0 +1,5 @@
+blank_issues_enabled: true  # the in-app Report a problem opens a prefilled blank issue
+contact_links:
+  - name: Security problem
+    url: https://github.com/nikkhil31/sparkpen/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.

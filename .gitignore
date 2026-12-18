@@ -1,0 +1,7 @@
+# local release folders (v2/scripts/release/local.sh)
+release-dist-*/
+
+# editor, OS and tool leftovers
+.DS_Store
+.claude/
+__pycache__/

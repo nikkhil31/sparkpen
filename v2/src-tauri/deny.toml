@@ -1,0 +1,46 @@
+# cargo-deny policy. Run: cargo deny check advisories bans sources licenses
+
+[graph]
+# Windows is not a supported platform yet (see CLAUDE.md), and the one dependency that pulls in `zip`
+# (tauri-plugin-updater) uses it on Windows only. Check the platforms we ship, so Windows-only
+# crates are not counted. Add x86_64-pc-windows-msvc back when Windows support lands, and bump
+# the updater plugin (zip >= 9.0.5) first.
+targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin"]
+
+[advisories]
+# Fail on yanked crates. Add a RUSTSEC id below only with a reason and a date to revisit.
+yanked = "deny"
+# Unmaintained crates reached only through Tauri/zbus are not ours to fix; flag only direct dependencies.
+unmaintained = "workspace"
+ignore = []
+
+[bans]
+# The Tauri/GTK tree pulls in many duplicate versions; warning on each is noise.
+multiple-versions = "allow"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[licenses]
+# Licences compatible with distributing the app under Apache-2.0. Anything else fails CI until
+# someone has looked at it. MPL-2.0 (a few small crates) is file-level copyleft: fine while we
+# use them unmodified. GPL, LGPL and AGPL crates are not allowed.
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]

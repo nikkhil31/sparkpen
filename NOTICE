@@ -1,0 +1,7 @@
+Sparkpen
+Copyright 2026 Nikhil Limbad
+
+This product includes software developed by the authors of its dependencies,
+each under its own licence. See Cargo.lock and package-lock.json.
+
+Bundled font: Space Grotesk Variable (@fontsource-variable/space-grotesk), SIL Open Font License 1.1 (text in licenses/OFL-1.1-Space-Grotesk.txt).

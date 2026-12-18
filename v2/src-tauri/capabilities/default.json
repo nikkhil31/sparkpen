@@ -1,0 +1,42 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Settings window: core APIs plus exactly the app commands the settings UI invokes (src/lib/api.ts).",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "mailto:*" }]
+    },
+    "updater:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-title",
+    "allow-get-settings",
+    "allow-save-settings",
+    "allow-pause-hotkey",
+    "allow-resume-hotkey",
+    "allow-has-api-key",
+    "allow-set-api-key",
+    "allow-app-status",
+    "allow-open-accessibility-settings",
+    "allow-accessibility-status",
+    "allow-get-onboarding",
+    "allow-set-onboarding",
+    "allow-reset-onboarding",
+    "allow-preview-fix",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-dismiss-notice",
+    "allow-verify-api-key",
+    "allow-window-chrome",
+    "allow-restart-app",
+    "allow-crash-report",
+    "allow-dismiss-crash-report",
+    "allow-diagnostics-preview",
+    "allow-report-frontend-error",
+    "allow-check-manual-update"
+  ]
+}

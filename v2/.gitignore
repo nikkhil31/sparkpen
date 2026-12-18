@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src-tauri/target/
+
+# local environment
+.env.local
+
+# Playwright
+test-results/
+playwright-report/

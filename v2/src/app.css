@@ -1,0 +1,399 @@
+@import "tailwindcss";
+@import "./brand.css";
+
+/* ---------------------------------------------------------------- tokens */
+:root {
+  --window-bg: #f5f4fa;
+  --group-bg: #ffffff;
+  --separator: #e6e3f0;
+  --toolbar-bg: #ece9f5;
+  --tab-on: rgba(109, 40, 217, 0.1);
+  --amber: #9a4a07;
+  --amber-bg: #fef3e2;
+  --amber-line: #f4d6a8;
+  --background: #f7f5ff;
+  --foreground: #1e1b4b;
+  --card: rgb(255 255 255 / 0.78);
+  --card-solid: #ffffff;
+  --muted: #efedf9;
+  --muted-foreground: #4b4870;
+  --border: #e3def7;
+  --input: #d4cdef;
+  --primary: #6d28d9;
+  --primary-foreground: #ffffff;
+  --ring: #7c3aed;
+  --ok: #047857;
+  --warn: #9a4a07;
+  --fail: #b91c1c;
+  --diff-add-bg: #d1fae5;
+  --diff-add-fg: #065f46;
+  --diff-del-bg: #ffe4e6;
+  --diff-del-fg: #9f1239;
+  --glow-1: rgb(139 108 255 / 0.28);
+  --glow-2: rgb(59 130 246 / 0.22);
+  --glow-3: rgb(238 102 217 / 0.16);
+  --shadow: 0 1px 2px rgb(30 27 75 / 0.06), 0 8px 24px -8px rgb(30 27 75 / 0.12);
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window-bg: #1c1b28;
+    --group-bg: #2a293a;
+    --separator: rgba(255, 255, 255, 0.08);
+    --toolbar-bg: #17161f;
+    --tab-on: rgba(139, 108, 255, 0.18);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.1);
+    --amber-line: rgba(251, 191, 36, 0.35);
+    --background: #0b0a14;
+    --foreground: #f1efff;
+    --card: rgb(22 20 42 / 0.74);
+    --card-solid: #16142a;
+    --muted: #1f1c35;
+    --muted-foreground: #a6a2c8;
+    --border: rgb(255 255 255 / 0.09);
+    --input: rgb(255 255 255 / 0.14);
+    --primary: #a78bfa;
+    --primary-foreground: #14112a;
+    --ring: #a78bfa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --fail: #f87171;
+    --diff-add-bg: #0f2a22;
+    --diff-add-fg: #6ee7b7;
+    --diff-del-bg: #3a1220;
+    --diff-del-fg: #fda4af;
+    --glow-1: rgb(139 108 255 / 0.38);
+    --glow-2: rgb(59 130 246 / 0.3);
+    --glow-3: rgb(238 102 217 / 0.22);
+    --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --color-window: var(--window-bg);
+  --color-group: var(--group-bg);
+  --color-separator: var(--separator);
+  --color-toolbar: var(--toolbar-bg);
+  --color-tab-on: var(--tab-on);
+  --color-amber: var(--amber);
+  --color-amber-bg: var(--amber-bg);
+  --color-amber-line: var(--amber-line);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-solid: var(--card-solid);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-fail: var(--fail);
+  --color-destructive: var(--fail);
+  --color-diff-add-bg: var(--diff-add-bg);
+  --color-diff-add-fg: var(--diff-add-fg);
+  --color-diff-del-bg: var(--diff-del-bg);
+  --color-diff-del-fg: var(--diff-del-fg);
+  --radius-lg: var(--radius);
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, Ubuntu, Cantarell, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    background: var(--window-bg);
+  }
+  body {
+    @apply text-foreground font-sans;
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 0;
+    background: var(--window-bg);
+    cursor: default;
+    overscroll-behavior: none;
+  }
+  /* A desktop app, not a page: chrome is not selectable; real text fields and results are. */
+  body,
+  button,
+  label {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input,
+  textarea,
+  [data-selectable] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  html[data-platform="macos"] {
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Real vibrancy shows through behind the toolbar; groups stay mostly opaque for contrast. */
+  html[data-vibrancy],
+  html[data-vibrancy] body {
+    background: transparent;
+  }
+  html[data-vibrancy] {
+    --toolbar-bg: transparent;
+    --group-bg: rgb(255 255 255 / 0.72);
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-vibrancy] {
+      --group-bg: rgb(42 41 58 / 0.6);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html[data-vibrancy],
+    html[data-vibrancy] body {
+      background: var(--window-bg);
+    }
+    html[data-vibrancy] {
+      --toolbar-bg: var(--window-bg);
+      --group-bg: var(--card-solid);
+    }
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [id] {
+    scroll-margin-top: 64px;
+  }
+}
+
+/* ---------------------------------------------------------------- glass + aurora */
+.glass {
+  background: var(--card);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--card-solid);
+  }
+}
+html[data-lowfx] .glass {
+  background: var(--card-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  left: -10%;
+  top: -12%;
+  width: 60%;
+  height: 45%;
+  background: radial-gradient(closest-side, var(--glow-1), transparent);
+}
+.aurora i:nth-child(2) {
+  right: -12%;
+  top: -8%;
+  width: 50%;
+  height: 40%;
+  background: radial-gradient(closest-side, var(--glow-2), transparent);
+  animation-delay: -5s;
+}
+.aurora i:nth-child(3) {
+  left: 25%;
+  top: 38%;
+  width: 45%;
+  height: 35%;
+  background: radial-gradient(closest-side, var(--glow-3), transparent);
+  animation-delay: -9s;
+}
+html[data-lowfx] .aurora i {
+  filter: none;
+  animation: none;
+}
+html[data-working] .aurora i {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-3%, -2%, 0);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0);
+  }
+}
+
+/* ---------------------------------------------------------------- glow ring */
+.glow-ring {
+  position: relative;
+}
+.glow-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--brand-gradient);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+.glow-ring[data-active="true"]::before {
+  opacity: 1;
+  animation: ring-spin 2.4s linear infinite;
+}
+.glow-ring[data-static="true"]::before {
+  opacity: 0.6;
+}
+@keyframes ring-spin {
+  to {
+    --spin: 360deg;
+  }
+}
+
+/* ---------------------------------------------------------------- shimmer */
+.shimmer-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--muted) 0%, rgb(139 108 255 / 0.28) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------------------------------------------------------------- diff reveal */
+.chg {
+  animation: chg-in 180ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.chg-del {
+  position: relative;
+}
+.chg-del::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 1.5px;
+  background: currentColor;
+  transform-origin: left;
+  animation: strike 180ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes chg-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes strike {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.flash-ok {
+  animation: flash-ok 300ms var(--ease-out) 1;
+}
+@keyframes flash-ok {
+  0% {
+    box-shadow: 0 0 0 0 var(--ok);
+  }
+  40% {
+    box-shadow: 0 0 0 3px var(--ok);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.fade-in {
+  animation: fade-in 180ms var(--ease-out) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Pause every loop while the window is hidden to the tray. */
+html[data-paused] .aurora i,
+html[data-paused] .star,
+html[data-paused] .glow-ring::before,
+html[data-paused] .shimmer-bar {
+  animation-play-state: paused !important;
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .aurora i,
+  .star,
+  .glow-ring::before,
+  .shimmer-bar,
+  .chg,
+  .chg-del::after,
+  .flash-ok {
+    animation: none !important;
+  }
+  .glow-ring[data-active="true"]::before {
+    opacity: 0.6;
+  }
+  .shimmer-bar {
+    background: var(--muted);
+  }
+  .flash-ok {
+    box-shadow: 0 0 0 2px var(--ok);
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .fade-in {
+    animation-duration: 120ms !important;
+  }
+}
