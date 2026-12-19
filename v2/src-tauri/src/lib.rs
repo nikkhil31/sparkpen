@@ -97,9 +97,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let icon =
         app.default_window_icon().cloned().ok_or_else(|| tauri::Error::AssetNotFound("default window icon".into()))?;
 
-    TrayIconBuilder::with_id("main")
-        .icon(icon)
-        .icon_as_template(cfg!(target_os = "macos"))
+    let builder = TrayIconBuilder::with_id("main");
+    // macOS draws a template icon in the menu bar's own colour; elsewhere the full-colour icon is used.
+    #[cfg(target_os = "macos")]
+    let builder = builder.icon_templated(icon);
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.icon(icon);
+    builder
         .tooltip("Sparkpen — click for settings")
         // Left-click opens the menu. Without this, a left click does nothing on GNOME and
         // the app looks broken to anyone who does not think to right-click a tray icon.
