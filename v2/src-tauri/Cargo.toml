@@ -1,6 +1,6 @@
 [package]
 name = "sparkpen"
-version = "0.2.7"
+version = "0.3.0"
 description = "Fix the grammar of selected text with a hotkey"
 authors = ["Nikhil Limbad"]
 license = "Apache-2.0"
