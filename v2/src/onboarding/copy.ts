@@ -89,7 +89,7 @@ export const COPY = {
   },
   finish: {
     title: "You are all set.",
-    lead: "Three things to know before you start.",
+    lead: "Two things to know before you start.",
     trayTitle: "It lives in your menu bar",
     trayHint:
       "Click the star to open settings or quit. No star? Open Sparkpen again from Applications to show settings.",
