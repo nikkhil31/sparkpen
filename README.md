@@ -2,6 +2,8 @@
 
 **Select text in any app, press a hotkey, and it is replaced in place with a grammar-corrected version.**
 
+![Animated demo: a sentence with mistakes is selected in a notes app, the hotkey is pressed, and the text is replaced with the corrected version](.github/demo.gif)
+
 ```
 before:  Me and him goes to the store yesterday
 after:   He and I went to the store yesterday.
@@ -20,9 +22,10 @@ Download the latest build for your system from the
 - **macOS:** `.dmg`. Accessibility permission is needed the first time. Builds are not notarized yet: open
   the app once through System Settings, Privacy & Security, Open Anyway.
 - **Linux:** `.deb` on Ubuntu or similar, X11 only (not Wayland).
-- **Windows:** in progress. Builds exist but have not been tested on enough real machines yet.
+- **Windows:** `.exe` installer for Windows 10 and 11 (64-bit Intel/AMD). It is not code-signed yet, so
+  Windows may show a warning: click More info, then Run anyway.
 
-Default hotkey: `Ctrl+Option+Shift+G` (macOS) / `Ctrl+Alt+Shift+G` (Linux). You can change it in Settings.
+Default hotkey: `Ctrl+Option+Shift+G` (macOS) / `Ctrl+Alt+Shift+G` (Linux and Windows). You can change it in Settings.
 
 ## Use your own key
 
